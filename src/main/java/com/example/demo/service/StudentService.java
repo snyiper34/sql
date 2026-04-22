@@ -1,0 +1,52 @@
+package com.example.demo.service;
+
+import com.example.demo.Student;
+import com.example.demo.Repository.StudentRepository;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class StudentService {
+    private final StudentRepository studentRepository;
+
+    public StudentService(StudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
+    }
+
+    public Student createStudent(Student student) {
+        return studentRepository.save(student);
+    }
+
+    public Optional<Student> getStudent(Long id) {
+        return studentRepository.findById(id);
+    }
+
+    public List<Student> getAllStudents() {
+        return studentRepository.findAll();
+    }
+
+    public Student updateStudent(Long id, Student student) {
+        Student existingStudent = studentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+        existingStudent.setName(student.getName());
+        existingStudent.setAge(student.getAge());
+        return studentRepository.save(existingStudent);
+    }
+
+    public void deleteStudent(Long id) {
+        studentRepository.deleteById(id);
+    }
+
+    public List<Student> findStudentsByName(String name) {
+        return studentRepository.findByName(name);
+    }
+
+    public List<Student> findStudentsByAgeBetween(int min, int max) {
+        return studentRepository.findByAgeBetween(min, max);
+    }
+
+    public List<Student> findStudentsByAgeGreaterThan(int age) {
+        return studentRepository.findByAgeGreaterThan(age);
+    }
+}
