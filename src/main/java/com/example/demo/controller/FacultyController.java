@@ -1,11 +1,14 @@
 package com.example.demo.controller;
 
 import com.example.demo.Faculty;
+import com.example.demo.Student;
 import com.example.demo.service.FacultyService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/faculties")
@@ -49,13 +52,23 @@ public class FacultyController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/name/{name}")
-    public ResponseEntity<List<Faculty>> findByName(@PathVariable String name) {
-        return ResponseEntity.ok(facultyService.findFacultiesByName(name));
+    @GetMapping("/search")
+    public ResponseEntity<List<Faculty>> searchFaculties(@RequestParam String query) {
+        List<Faculty> byName = facultyService.findFacultiesByName(query);
+        List<Faculty> byColor = facultyService.findFacultiesByColor(query);
+
+        List<Faculty> result = new ArrayList<>();
+        result.addAll(byName);
+        result.addAll(byColor);
+
+        return ResponseEntity.ok(result.stream().distinct().collect(Collectors.toList()));
     }
 
-    @GetMapping("/color/{color}")
-    public ResponseEntity<List<Faculty>> findByColor(@PathVariable String color) {
-        return ResponseEntity.ok(facultyService.findFacultiesByColor(color));
+    @GetMapping("/{id}/students")
+    public ResponseEntity<List<Student>> getFacultyStudents(@PathVariable Long id) {
+        return facultyService.getFaculty(id)
+                .map(Faculty::getStudents)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

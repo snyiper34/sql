@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.Faculty;
 import com.example.demo.Student;
 import com.example.demo.service.StudentService;
 import org.springframework.http.HttpStatus;
@@ -49,13 +50,29 @@ public class StudentController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/name/{name}")
-    public ResponseEntity<List<Student>> findByName(@PathVariable String name) {
-        return ResponseEntity.ok(studentService.findStudentsByName(name));
+    @GetMapping("/age-between")
+    public ResponseEntity<List<Student>> getStudentsByAgeBetween(
+            @RequestParam int min,
+            @RequestParam int max) {
+        return ResponseEntity.ok(studentService.findStudentsByAgeBetween(min, max));
     }
 
-    @GetMapping("/age-between")
-    public ResponseEntity<List<Student>> findByAgeBetween(@RequestParam int min, @RequestParam int max) {
-        return ResponseEntity.ok(studentService.findStudentsByAgeBetween(min, max));
+
+    @GetMapping("/{id}/faculty")
+    public ResponseEntity<Faculty> getStudentFaculty(@PathVariable Long id) {
+        return studentService.getStudentFaculty(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{studentId}/faculty/{facultyId}")
+    public ResponseEntity<Student> assignStudentToFaculty(
+            @PathVariable Long studentId,
+            @PathVariable Long facultyId) {
+        try {
+            return ResponseEntity.ok(studentService.assignStudentToFaculty(studentId, facultyId));
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

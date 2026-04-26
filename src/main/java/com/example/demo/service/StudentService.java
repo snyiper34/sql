@@ -1,7 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.Faculty;
 import com.example.demo.Student;
+import com.example.demo.Repository.FacultyRepository;
 import com.example.demo.Repository.StudentRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -9,9 +12,12 @@ import java.util.Optional;
 @Service
 public class StudentService {
     private final StudentRepository studentRepository;
+    private final FacultyRepository facultyRepository; // ← добавить поле
 
-    public StudentService(StudentRepository studentRepository) {
+    @Autowired
+    public StudentService(StudentRepository studentRepository, FacultyRepository facultyRepository) { // ← добавить параметр
         this.studentRepository = studentRepository;
+        this.facultyRepository = facultyRepository;
     }
 
     public Student createStudent(Student student) {
@@ -48,5 +54,20 @@ public class StudentService {
 
     public List<Student> findStudentsByAgeGreaterThan(int age) {
         return studentRepository.findByAgeGreaterThan(age);
+    }
+
+    public Optional<Faculty> getStudentFaculty(Long studentId) {
+        return studentRepository.findById(studentId)
+                .map(Student::getFaculty);
+    }
+
+
+    public Student assignStudentToFaculty(Long studentId, Long facultyId) {
+        Student student = studentRepository.findById(studentId)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+        Faculty faculty = facultyRepository.findById(facultyId)
+                .orElseThrow(() -> new RuntimeException("Faculty not found"));
+        student.setFaculty(faculty);
+        return studentRepository.save(student);
     }
 }

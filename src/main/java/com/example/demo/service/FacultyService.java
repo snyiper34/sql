@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.Faculty;
 import com.example.demo.Repository.FacultyRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +11,7 @@ import java.util.Optional;
 public class FacultyService {
     private final FacultyRepository facultyRepository;
 
+    @Autowired
     public FacultyService(FacultyRepository facultyRepository) {
         this.facultyRepository = facultyRepository;
     }
@@ -39,10 +41,10 @@ public class FacultyService {
     }
 
     public List<Faculty> findFacultiesByName(String name) {
-        return facultyRepository.findByName(name);
+        return facultyRepository.findByNameContainingIgnoreCase(name);
     }
 
     public List<Faculty> findFacultiesByColor(String color) {
-        return facultyRepository.findByColor(color);
+        return facultyRepository.findByColorContainingIgnoreCase(color);
     }
 }
