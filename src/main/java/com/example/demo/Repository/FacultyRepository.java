@@ -11,4 +11,5 @@ public interface FacultyRepository extends JpaRepository<Faculty, Long> {
     List<Faculty> findByColorIgnoreCase(String color);
     List<Faculty> findByNameContainingIgnoreCase(String name);
     List<Faculty> findByColorContainingIgnoreCase(String color);
+    List<Faculty> findByNameContainingIgnoreCaseOrColorContainingIgnoreCase(String name, String color);
 }

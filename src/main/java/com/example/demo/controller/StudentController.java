@@ -1,6 +1,5 @@
 package com.example.demo.controller;
 
-import com.example.demo.Faculty;
 import com.example.demo.Student;
 import com.example.demo.service.StudentService;
 import org.springframework.http.HttpStatus;
@@ -57,22 +56,25 @@ public class StudentController {
         return ResponseEntity.ok(studentService.findStudentsByAgeBetween(min, max));
     }
 
-
     @GetMapping("/{id}/faculty")
-    public ResponseEntity<Faculty> getStudentFaculty(@PathVariable Long id) {
-        return studentService.getStudentFaculty(id)
-                .map(ResponseEntity::ok)
+    public ResponseEntity<?> getStudentFaculty(@PathVariable Long id) {
+        return studentService.getStudent(id)
+                .map(student -> ResponseEntity.ok(student.getFaculty()))
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PutMapping("/{studentId}/faculty/{facultyId}")
-    public ResponseEntity<Student> assignStudentToFaculty(
-            @PathVariable Long studentId,
-            @PathVariable Long facultyId) {
-        try {
-            return ResponseEntity.ok(studentService.assignStudentToFaculty(studentId, facultyId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    @GetMapping("/count")
+    public ResponseEntity<Long> getStudentsCount() {
+        return ResponseEntity.ok(studentService.getTotalStudentsCount());
+    }
+
+    @GetMapping("/average-age")
+    public ResponseEntity<Double> getAverageAge() {
+        return ResponseEntity.ok(studentService.getAverageAge());
+    }
+
+    @GetMapping("/last-five")
+    public ResponseEntity<List<Student>> getLastFiveStudents() {
+        return ResponseEntity.ok(studentService.getLastFiveStudents());
     }
 }

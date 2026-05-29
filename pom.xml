@@ -20,7 +20,7 @@
 		<java.version>17</java.version>
 	</properties>
 
-	<!-- ДОБАВЬТЕ ЭТИ РЕПОЗИТОРИИ -->
+
 	<repositories>
 		<repository>
 			<id>central</id>
