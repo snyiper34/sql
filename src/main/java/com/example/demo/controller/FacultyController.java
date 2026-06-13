@@ -54,14 +54,8 @@ public class FacultyController {
 
     @GetMapping("/search")
     public ResponseEntity<List<Faculty>> searchFaculties(@RequestParam String query) {
-        List<Faculty> byName = facultyService.findFacultiesByName(query);
-        List<Faculty> byColor = facultyService.findFacultiesByColor(query);
-
-        List<Faculty> result = new ArrayList<>();
-        result.addAll(byName);
-        result.addAll(byColor);
-
-        return ResponseEntity.ok(result.stream().distinct().collect(Collectors.toList()));
+        List<Faculty> result = facultyService.searchFaculties(query);
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/{id}/students")
