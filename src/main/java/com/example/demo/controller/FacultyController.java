@@ -61,6 +61,7 @@ public class FacultyController {
         return ResponseEntity.noContent().build();
     }
 
+
     @GetMapping("/search")
     public ResponseEntity<List<Faculty>> searchFaculties(@RequestParam String query) {
         logger.info("Was invoked method for search faculties by query: {}", query);

@@ -13,6 +13,7 @@ public class InfoController {
 
     private static final Logger logger = LoggerFactory.getLogger(InfoController.class);
 
+
     @Value("${server.port}")
     private int serverPort;
 
