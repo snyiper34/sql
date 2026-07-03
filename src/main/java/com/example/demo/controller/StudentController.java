@@ -21,97 +21,103 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    @PostMapping
-    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
-        logger.info("Was invoked method for create student");
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(studentService.createStudent(student));
-    }
+    @GetMapping("/print-parallel")
+    public ResponseEntity<String> printStudentsParallel() {
+        logger.info("Was invoked method for print students in parallel mode");
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudent(@PathVariable Long id) {
-        logger.info("Was invoked method for get student by id: {}", id);
-        return studentService.getStudent(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
+        List<Student> students = studentService.getAllStudents();
 
-    @GetMapping
-    public ResponseEntity<List<Student>> getAllStudents() {
-        logger.info("Was invoked method for get all students");
-        return ResponseEntity.ok(studentService.getAllStudents());
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody Student student) {
-        logger.info("Was invoked method for update student with id: {}", id);
-        try {
-            return ResponseEntity.ok(studentService.updateStudent(id, student));
-        } catch (RuntimeException e) {
-            logger.error("Student with id = {} not found", id);
-            return ResponseEntity.notFound().build();
+        if (students.size() < 6) {
+            logger.warn("Not enough students (need at least 6, have {})", students.size());
+            return ResponseEntity.badRequest().body("Need at least 6 students");
         }
-    }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
-        logger.info("Was invoked method for delete student with id: {}", id);
-        studentService.deleteStudent(id);
-        return ResponseEntity.noContent().build();
-    }
-
-
-    @GetMapping("/age-between")
-    public ResponseEntity<List<Student>> getStudentsByAgeBetween(
-            @RequestParam int min,
-            @RequestParam int max) {
-        logger.info("Was invoked method for get students by age between {} and {}", min, max);
-        return ResponseEntity.ok(studentService.findStudentsByAgeBetween(min, max));
-    }
-
-    @GetMapping("/count")
-    public ResponseEntity<Long> getStudentsCount() {
-        logger.info("Was invoked method for get students count");
-        return ResponseEntity.ok(studentService.getTotalStudentsCount());
-    }
-
-    @GetMapping("/average-age")
-    public ResponseEntity<Double> getAverageAge() {
-        logger.info("Was invoked method for get average age");
-        return ResponseEntity.ok(studentService.getAverageAge());
-    }
-
-    @GetMapping("/last-five")
-    public ResponseEntity<List<Student>> getLastFiveStudents() {
-        logger.info("Was invoked method for get last five students");
-        return ResponseEntity.ok(studentService.getLastFiveStudents());
-    }
-
-    @GetMapping("/names-starting-with-a")
-    public ResponseEntity<List<String>> getStudentNamesStartingWithA() {
-        logger.info("Was invoked method for get student names starting with 'A'");
-
-        List<String> result = studentService.getAllStudents().stream()
+        List<String> names = students.stream()
+                .limit(6)
                 .map(Student::getName)
-                .map(String::toUpperCase)
-                .filter(name -> name.startsWith("A"))
-                .sorted()
                 .collect(Collectors.toList());
 
-        logger.debug("Found {} students with names starting with 'A'", result.size());
-        return ResponseEntity.ok(result);
+        System.out.println("=== PARALLEL MODE ===");
+
+        System.out.println("Main thread - Student 1: " + names.get(0));
+        System.out.println("Main thread - Student 2: " + names.get(1));
+
+        Thread thread1 = new Thread(() -> {
+            System.out.println("Thread-1 - Student 3: " + names.get(2));
+            System.out.println("Thread-1 - Student 4: " + names.get(3));
+        });
+
+        Thread thread2 = new Thread(() -> {
+            System.out.println("Thread-2 - Student 5: " + names.get(5));
+            System.out.println("Thread-2 - Student 6: " + names.get(4));
+        });
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            logger.error("Thread interrupted: {}", e.getMessage());
+            Thread.currentThread().interrupt();
+        }
+
+        System.out.println("=== END PARALLEL ===");
+
+        logger.info("All students printed in parallel mode");
+        return ResponseEntity.ok("Students printed in parallel mode. Check console.");
     }
 
-    @GetMapping("/average-age-stream")
-    public ResponseEntity<Double> getAverageAgeStream() {
-        logger.info("Was invoked method for get average age using stream");
+    @GetMapping("/print-synchronized")
+    public ResponseEntity<String> printStudentsSynchronized() {
+        logger.info("Was invoked method for print students in synchronized mode");
 
-        double average = studentService.getAllStudents().stream()
-                .mapToInt(Student::getAge)
-                .average()
-                .orElse(0.0);
+        List<Student> students = studentService.getAllStudents();
 
-        logger.debug("Average age: {}", average);
-        return ResponseEntity.ok(average);
+        if (students.size() < 6) {
+            logger.warn("Not enough students (need at least 6, have {})", students.size());
+            return ResponseEntity.badRequest().body("Need at least 6 students");
+        }
+
+        List<String> names = students.stream()
+                .limit(6)
+                .map(Student::getName)
+                .collect(Collectors.toList());
+
+        System.out.println("=== SYNCHRONIZED MODE ===");
+
+        printNameSynchronized(names.get(0), "Main thread");
+        printNameSynchronized(names.get(1), "Main thread");
+
+        Thread thread1 = new Thread(() -> {
+            printNameSynchronized(names.get(2), "Thread-1");
+            printNameSynchronized(names.get(3), "Thread-1");
+        });
+
+        Thread thread2 = new Thread(() -> {
+            printNameSynchronized(names.get(4), "Thread-2");
+            printNameSynchronized(names.get(5), "Thread-2");
+        });
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            logger.error("Thread interrupted: {}", e.getMessage());
+            Thread.currentThread().interrupt();
+        }
+
+        System.out.println("=== END SYNCHRONIZED ===");
+
+        logger.info("All students printed in synchronized mode");
+        return ResponseEntity.ok("Students printed in synchronized mode. Check console.");
+    }
+
+    private synchronized void printNameSynchronized(String name, String threadName) {
+        System.out.println(threadName + " - " + name);
     }
 }
